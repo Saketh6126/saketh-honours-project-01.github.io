@@ -4,34 +4,88 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111315">
-  <meta name="description" content="Honours project page for extending ObjectReact to Gibson PointNav. Details will be added later.">
+  <meta name="description" content="Adapting ObjectReact to Gibson PointNav: trajectory rendering, FastSAM and LightGlue graph construction, PointNav goal assignment, Dijkstra costs, and ROS waypoint conversion.">
   <title>ObjectReact → Gibson | Honours Project Report</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to page</a>
+  <a class="skip-link" href="#main">Skip to report</a>
   <header class="site-header" id="top">
     <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">HP</span><span>HONOURS PROJECTS<small>ROBOTICS · PERCEPTION · NAVIGATION</small></span></a>
     <nav class="project-nav" aria-label="Honours project pages">
-      <a href="index.html">Pallet docking</a>
+      <a href="pallet-docking.html">Pallet docking</a>
       <a href="scene-change-detection.html">Scene change detection</a>
       <a href="objectreact-gibson.html" aria-current="page">ObjectReact → Gibson</a>
+    </nav>
+    <nav class="section-nav" aria-label="ObjectReact report sections">
+      <a href="#overview">Overview</a><a href="#pipeline">Pipeline</a><a href="#graph">Graph</a><a href="#goal">Goal + Dijkstra</a><a href="#waypoints">Waypoints</a><a href="#status">Status</a>
     </nav>
   </header>
   <main id="main">
     <section class="hero" id="overview">
       <div class="hero-copy">
         <p class="kicker"><span class="status-dot"></span> HONOURS PROJECT · PROJECT 03</p>
-        <h1>Extending ObjectReact<br><em>to Gibson</em></h1>
-        <p class="hero-dek">This project page will be filled in later.</p>
+        <h1>Extending ObjectReact<br><em>to Gibson PointNav</em></h1>
+        <p class="hero-dek">Adapting ObjectReact’s object-guided navigation pipeline to Gibson episodes, where the destination is a coordinate instead of a labelled goal object. The work turns PointNav demonstrations into object graphs, goal-relative path costs, and robot-frame waypoint data.</p>
+        <div class="hero-meta"><span>INPUT<b>Gibson PointNav episodes</b></span><span>OUTPUT<b>ObjectReact-ready graph and trajectory data</b></span></div>
       </div>
-      <aside class="hero-side">
-        <span class="side-label">PAGE STATUS</span>
-        <p>Coming later</p>
-        <a href="index.html">Back to the project pages <span aria-hidden="true">↗</span></a>
-      </aside>
+      <aside class="hero-side"><span class="side-label">THE ADAPTATION</span><p>Keep ObjectReact’s global-to-local navigation idea; replace simulator-labelled objects and object goals with image masks and a projected PointNav goal.</p><a href="#pipeline">Follow the data through the pipeline <span aria-hidden="true">↓</span></a></aside>
+      <div class="hero-flow" aria-label="Gibson ObjectReact preprocessing flow">
+        <a href="#pipeline"><b>01</b><span>EPISODES</span><small>Sample Gibson starts and goals</small></a><i aria-hidden="true">→</i>
+        <a href="#pipeline"><b>02</b><span>TRAJECTORY</span><small>Habitat path + rendered views</small></a><i aria-hidden="true">→</i>
+        <a href="#graph"><b>03</b><span>OBJECT GRAPH</span><small>FastSAM masks + LightGlue</small></a><i aria-hidden="true">→</i>
+        <a href="#goal"><b>04</b><span>GOAL COSTS</span><small>Assign a goal node, run Dijkstra</small></a><i aria-hidden="true">→</i>
+        <a href="#waypoints"><b>05</b><span>TRAINING DATA</span><small>Costs + robot-frame waypoints</small></a>
+      </div>
+    </section>
+
+    <section class="intro section" aria-labelledby="summary-title">
+      <div class="section-heading"><span class="section-number">00</span><div><p class="kicker">PROJECT SUMMARY</p><h2 id="summary-title">Global object costs guide a learned local controller.</h2></div></div>
+      <div class="intro-grid"><p class="abstract-text">ObjectReact is not a direct RGB-to-action policy. A topological object graph represents relationships across views; Dijkstra scores graph nodes by their path length to the goal; those scores are written onto the current image’s object masks as a WayObject Costmap. The neural controller uses that spatial signal to predict a short local trajectory. In this Gibson adaptation, the graph is built from FastSAM masks and LightGlue matches because Gibson’s masks are not labelled with persistent simulator object identities.</p>
+        <div class="quick-links"><p class="kicker">REPORT PATH</p><a href="#pipeline">From episode to frames <span>shortest path → RGB and depth ↗</span></a><a href="#graph">From masks to graph <span>FastSAM → LightGlue → geometry ↗</span></a><a href="#goal">From point goal to costs <span>project → assign node → Dijkstra ↗</span></a></div></div>
+      <div class="status-panel" aria-label="Pipeline summary"><article><b>Trajectory source</b><span>Habitat geodesic path, interpolated at about 0.2 m and 15° increments.</span></article><article><b>Graph source</b><span>FastSAM proposals, LightGlue temporal matches, and depth-based 3D edge weights.</span></article><article><b>Goal adaptation</b><span>Project the final PointNav coordinate into the last view and select its mask or nearest centroid.</span></article></div>
+    </section>
+
+    <section class="pipeline-section section" id="pipeline">
+      <div class="section-heading"><span class="section-number">01</span><div><p class="kicker">TRAJECTORY + OBSERVATIONS</p><h2>Sample episodes, trace the navmesh, render the path.</h2></div></div>
+      <p class="section-lead">The trajectory-generation script samples PointNav episodes per Gibson scene, asks Habitat for a geodesic shortest path, interpolates states, and teleports the simulator through those states to save observations. This trajectory is the expert motion sequence used later for waypoint supervision.</p>
+      <div class="architecture-flow" aria-label="Trajectory generation pipeline"><div><b>GIBSON EPISODES</b><span>Start pose + coordinate goal</span></div><i aria-hidden="true">→</i><div><b>HABITAT PATHFINDER</b><span>Geodesic shortest path</span></div><i aria-hidden="true">→</i><div><b>INTERPOLATE</b><span>≈0.2 m and 15° increments</span></div><i aria-hidden="true">→</i><div><b>RENDER STATES</b><span>320×240 RGB + depth</span></div><i aria-hidden="true">→</i><div><b>SAVE EPISODE</b><span>Images, states, metadata</span></div></div>
+      <div class="project-evidence"><div><span class="tag">SCRIPT</span><h3>Trajectory generation</h3><p>The trajectory generator stores each rendered frame, raw depth, Habitat agent states, and metadata including the start, goal, geodesic distance, and interpolation settings.</p></div><div><span class="tag">SAMPLING</span><h3>Twenty episodes per scene</h3><p>The script defaults to sampling 20 episodes per scene with a fixed seed, while allowing the episode count and spacing to be configured. Failed or unreachable paths are skipped.</p></div></div>
+    </section>
+
+    <section class="methods-section section" id="graph">
+      <div class="section-heading"><span class="section-number">02</span><div><p class="kicker">TOPOLOGICAL OBJECT GRAPH</p><h2>Image segments become nodes linked across views.</h2></div></div>
+      <p class="section-lead">The Gibson assets do not provide the persistent object labels required for simulator-ground-truth tracking. The adaptation therefore uses the project’s visual mapping stack: propose segments in each frame, match them between views, and use local 3D geometry to weight spatial links.</p>
+      <div class="method-grid">
+        <article class="method-card"><div class="method-top"><span class="method-id">01</span><span class="tag">SEGMENT</span></div><h3>FastSAM masks</h3><p>FastSAM proposes object-like regions for each rendered RGB frame. These image masks provide the pixel support for graph nodes and later per-pixel goal costs.</p></article>
+        <article class="method-card"><div class="method-top"><span class="method-id">02</span><span class="tag">ASSOCIATE</span></div><h3>LightGlue matches</h3><p>LightGlue feature matches associate regions across consecutive views so a physical object can persist as the camera moves. These temporal links preserve graph continuity.</p></article>
+        <article class="method-card"><div class="method-top"><span class="method-id">03</span><span class="tag">CONNECT</span></div><h3>Nearby regions</h3><p>Nearby masks are linked using the graph builder’s local connectivity. The project reference describes Delaunay triangulation over mask centroids for these within-frame neighbourhood links.</p></article>
+        <article class="method-card"><div class="method-top"><span class="method-id">04</span><span class="tag">ADD GEOMETRY</span></div><h3>Depth back-projection</h3><p>Mask pixels and camera intrinsics are used to recover camera-frame 3D points. The farthest point represents each mask; Euclidean distance between representatives supplies spatial edge weights.</p></article>
+      </div>
+      <aside class="takeaway"><b>Two kinds of graph edge</b><p>Temporal matches connect observations of the same region across frames and carry zero cost to preserve identity. Within-view spatial edges encode relative 3D distance. Dijkstra can then combine local geometry with continuity through the episode.</p></aside>
+    </section>
+
+    <section class="comparison-section section" id="goal">
+      <div class="section-heading"><span class="section-number">03</span><div><p class="kicker">POINT GOAL + DIJKSTRA</p><h2>Turn a coordinate destination into a graph node.</h2></div></div>
+      <p class="section-lead">HM3D ObjectReact episodes can identify a goal object directly. Gibson PointNav gives a world-space coordinate, so this pipeline projects that coordinate into the final camera image and assigns it to an observed mask.</p>
+      <div class="architecture-flow" aria-label="Goal assignment and graph scoring"><div><b>POINTNAV GOAL</b><span>World coordinate</span></div><i aria-hidden="true">→</i><div><b>PROJECT TO FINAL VIEW</b><span>Camera intrinsics + final pose</span></div><i aria-hidden="true">→</i><div><b>SELECT GOAL MASK</b><span>Containing pixel, else nearest centroid</span></div><i aria-hidden="true">→</i><div><b>DIJKSTRA</b><span>Weighted path length to goal</span></div><i aria-hidden="true">→</i><div><b>COMPILE HDF5</b><span>Per-frame masks + path lengths</span></div></div>
+      <p class="flow-note"><b>Goal assignment rule:</b> if the projected goal pixel lies inside a final-frame mask, that mask is selected. Otherwise, choose the mask whose centroid is nearest to the projected pixel. Dijkstra’s path lengths from graph nodes to this goal node are then written alongside each frame’s masks.</p>
+      <div class="project-evidence"><div><span class="tag">COMPILED DATA</span><h3>Training-format HDF5</h3><p>The compilation step gathers the episode graph, goal-node assignment, mask RLEs, and per-node Dijkstra path lengths into frame-keyed groups with image size, masks, and path lengths.</p></div><div><span class="tag">COSTMAP MEANING</span><h3>Global score, current image</h3><p>At training time, object path lengths are spatialized over their masks to form the WayObject Costmap. It is image-plane goal-progress information, not a BEV occupancy map and not a direct motion command.</p></div></div>
+    </section>
+
+    <section class="section" id="waypoints">
+      <div class="section-heading"><span class="section-number">04</span><div><p class="kicker">HABITAT TO ROS</p><h2>Express the demonstration in the robot’s frame.</h2></div></div>
+      <div class="intro-grid"><p class="abstract-text">ObjectReact predicts a short robot-centric trajectory from the current WayObject Costmap. The Habitat trajectory states therefore need to be represented in the target ROS convention. The project reference records Habitat as −Z forward and Y up, while ROS uses +X forward and +Y left, with the following coordinate conversion.</p>
+        <div class="quick-links"><p class="kicker">FRAME CONVERSION</p><a href="#waypoints">Forward <span>ros_x = −habitat_z</span></a><a href="#waypoints">Lateral <span>ros_y = −habitat_x</span></a><a href="#waypoints">Heading <span>yaw = arctan2(−dx, −dz)</span></a></div></div>
+      <p class="flow-note"><b>Controller context:</b> the neural controller is the local motion stage. Object-graph costs carry global goal progress into the current view; demonstration waypoints teach the controller how to move locally around the observed scene. The graph and Dijkstra do not output robot velocities by themselves.</p>
+    </section>
+
+    <section class="gaps-section section" id="status">
+      <div class="section-heading"><span class="section-number">05</span><div><p class="kicker">IMPLEMENTATION STATUS + CAVEATS</p><h2>A concrete preprocessing pipeline, with checks still needed.</h2></div></div>
+      <div class="gap-grid"><article><span>01</span><h3>PointNav is not object-goal navigation</h3><p>The nearest-mask rule is an explicit proxy for the missing goal object. It can select a visually nearby segment rather than the true navigable endpoint, especially when the goal projects off-screen or into background.</p></article><article><span>02</span><h3>Estimated masks and matches</h3><p>FastSAM and LightGlue replace persistent simulator instance labels. Segmentation and association errors can alter graph connectivity and the path costs used for training.</p></article><article><span>03</span><h3>Verify the final training handoff</h3><p>The repository includes trajectory generation, map creation, and HDF5 compilation. Confirm that the compiled file is consumed by the ObjectReact training dataloader and that its encoding and label conventions match the current training setup.</p></article></div>
+      <p class="note">This report describes the pipeline in the project folder and the supplied reference document. It does not claim that a Gibson-trained checkpoint or evaluation results are already available.</p>
     </section>
   </main>
-  <footer><a href="#top">Back to top ↑</a><span>HONOURS PROJECT · OBJECTREACT TO GIBSON</span><span>Project page coming later</span></footer>
+  <footer><a href="#top">Back to top ↑</a><span>HONOURS PROJECT · OBJECTREACT TO GIBSON</span><span>Gibson PointNav adaptation</span></footer>
 </body>
 </html>

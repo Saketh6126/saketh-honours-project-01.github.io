@@ -1,0 +1,110 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Length 2655 >>
+stream
+0.05 0.48 0.5 rg BT /F2 9 Tf 54 790 Td (HONOURS PROJECTS  |  ROBOTICS - PERCEPTION - NAVIGATION) Tj ET
+0.08 0.16 0.22 rg BT /F2 28 Tf 54 748 Td (Project summaries) Tj ET
+0.32 0.4 0.46 rg BT /F1 12 Tf 54 724 Td (Three reports on perception, planning, and control in robotic systems.) Tj ET
+0.06 0.4 0.46 rg BT /F2 10 Tf 54 696 Td (Website: saketh-honours-project-01.github.io) Tj ET
+0.1 0.5 0.5 RG 2 w 54 672 m 558 672 l S
+0.05 0.48 0.5 rg BT /F2 8 Tf 54 640 Td (01  |  PERCEPTION - ESTIMATION - CONTROL) Tj ET
+0.08 0.3 0.34 rg BT /F2 17 Tf 54 619 Td (Pallet detection and forklift docking) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 54 597 Td (This report follows the steps an autonomous forklift must complete to handle a pallet:) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 54 583 Td (identify the load carrier, estimate its position and orientation, approach and align the) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 54 569 Td (vehicle, engage the fork openings, lift and transfer the load, then verify placement. It) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 54 555 Td (compares image-based detection, fiducial markers, LiDAR, point-cloud geometry, pose) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 54 541 Td (estimation, and docking-control methods.) Tj ET
+0.12 0.18 0.23 rg BT /F1 9 Tf 54 522 Td (Core question: How can sensor observations become a reliable pallet pose and a safe, aligned) Tj ET
+0.12 0.18 0.23 rg BT /F1 9 Tf 54 509 Td (docking action?) Tj ET
+0.05 0.4 0.46 rg BT /F2 9 Tf 54 493 Td (Open the pallet docking report  >) Tj ET
+0.05 0.48 0.5 rg BT /F2 8 Tf 54 463 Td (02  |  VISUAL PERCEPTION - SCENE UNDERSTANDING) Tj ET
+0.08 0.3 0.34 rg BT /F2 17 Tf 54 442 Td (Comparing scenes across visits) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 54 420 Td (This project studies pixel-level detection of added, removed, or moved content between) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 54 406 Td (reference and current images. The report traces pretrained detector fine-tuning and new pair-) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 54 392 Td (interaction architectures, then examines image alignment, SAM object-mask post-processing,) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 54 378 Td (and cross-dataset results. It distinguishes internal validation comparisons from official) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 54 364 Td (test results and identifies outdoor transfer as an open question.) Tj ET
+0.12 0.18 0.23 rg BT /F1 9 Tf 54 345 Td (Core question: Can visual features separate real scene changes from viewpoint, appearance,) Tj ET
+0.12 0.18 0.23 rg BT /F1 9 Tf 54 332 Td (and alignment differences?) Tj ET
+0.05 0.4 0.46 rg BT /F2 9 Tf 54 316 Td (Open the scene change report  >) Tj ET
+endstream
+endobj
+4 0 obj
+<< /Type /Annot /Subtype /Link /Rect [54 687 330 704] /Border [0 0 0] /A << /S /URI /URI (https://saketh-honours-project-01.github.io/) >> >>
+endobj
+5 0 obj
+<< /Type /Annot /Subtype /Link /Rect [54 490 300 504] /Border [0 0 0] /A << /S /URI /URI (https://saketh-honours-project-01.github.io/pallet-docking.html) >> >>
+endobj
+6 0 obj
+<< /Type /Annot /Subtype /Link /Rect [54 313 300 327] /Border [0 0 0] /A << /S /URI /URI (https://saketh-honours-project-01.github.io/scene-change-detection.html) >> >>
+endobj
+7 0 obj
+<< /Type /Page /Parent 12 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 3 0 R /Annots [4 0 R 5 0 R 6 0 R] >>
+endobj
+8 0 obj
+<< /Length 1957 >>
+stream
+0.05 0.48 0.5 rg BT /F2 9 Tf 54 790 Td (HONOURS PROJECTS  |  ROBOTICS - PERCEPTION - NAVIGATION) Tj ET
+0.08 0.16 0.22 rg BT /F2 25 Tf 54 748 Td (Project summaries) Tj ET
+0.05 0.48 0.5 rg BT /F2 8 Tf 54 704 Td (03  |  ROBOT NAVIGATION - GIBSON POINTNAV) Tj ET
+0.08 0.3 0.34 rg BT /F2 17 Tf 54 679 Td (Extending ObjectReact to Gibson) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 54 655 Td (This adaptation converts Gibson PointNav episodes into object-guided navigation data. Habitat) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 54 641 Td (supplies shortest-path demonstrations and rendered RGB/depth frames; FastSAM proposes masks) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 54 627 Td (and LightGlue associates regions across views. The resulting 3D object graph is scored with) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 54 613 Td (Dijkstra after the coordinate goal is projected into the final image and assigned to a mask.) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 54 599 Td (Goal-relative costs and robot-frame waypoints form the training-data handoff for ObjectReact.) Tj ET
+0.12 0.18 0.23 rg BT /F1 9 Tf 54 577 Td (Core question: How can an object-guided local controller be trained when Gibson provides) Tj ET
+0.12 0.18 0.23 rg BT /F1 9 Tf 54 564 Td (coordinate goals and no persistent object labels?) Tj ET
+0.05 0.4 0.46 rg BT /F2 9 Tf 54 544 Td (Open the ObjectReact report  >) Tj ET
+0.92 0.96 0.95 rg 54 422 504 91 re f
+0.08 0.3 0.34 rg BT /F2 12 Tf 68 494 Td (Shared theme) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 68 474 Td (Each project turns perception into a representation for action: pallet pose for) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 68 460 Td (docking, pairwise visual evidence for change detection, and object-level goal) Tj ET
+0.12 0.18 0.23 rg BT /F1 10 Tf 68 446 Td (costs for local navigation.) Tj ET
+0.05 0.4 0.46 rg BT /F2 10 Tf 54 100 Td (Visit the project website) Tj ET
+0.3 0.38 0.42 rg BT /F1 9 Tf 54 74 Td (https://saketh-honours-project-01.github.io/) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Annot /Subtype /Link /Rect [54 541 270 555] /Border [0 0 0] /A << /S /URI /URI (https://saketh-honours-project-01.github.io/objectreact-gibson.html) >> >>
+endobj
+10 0 obj
+<< /Type /Annot /Subtype /Link /Rect [54 95 225 111] /Border [0 0 0] /A << /S /URI /URI (https://saketh-honours-project-01.github.io/) >> >>
+endobj
+11 0 obj
+<< /Type /Page /Parent 12 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 8 0 R /Annots [9 0 R 10 0 R] >>
+endobj
+12 0 obj
+<< /Type /Pages /Kids [7 0 R 11 0 R] /Count 2 >>
+endobj
+13 0 obj
+<< /Type /Catalog /Pages 12 0 R >>
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000015 00000 n 
+0000000085 00000 n 
+0000000160 00000 n 
+0000002867 00000 n 
+0000003024 00000 n 
+0000003200 00000 n 
+0000003384 00000 n 
+0000003549 00000 n 
+0000005558 00000 n 
+0000005738 00000 n 
+0000005895 00000 n 
+0000006056 00000 n 
+0000006121 00000 n 
+trailer
+<< /Size 14 /Root 13 0 R >>
+startxref
+6172
+%%EOF
