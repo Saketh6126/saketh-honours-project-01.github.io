@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111315">
-  <meta name="description" content="Scene change detection experiments, official VL-CMU-CD results, SAM object-mask post-processing, and the exploratory map-update pipeline.">
+  <meta name="description" content="Scene change detection research: detector versions, attention designs, SAM mask refinement, benchmark results, and the open question of transfer to outdoor scenes.">
   <title>Scene Change Detection | Honours Project Report</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -18,110 +18,128 @@
       <a href="objectreact-gibson.html">ObjectReact → Gibson</a>
     </nav>
     <nav class="section-nav" aria-label="Scene change report sections">
-      <a href="#overview">Overview</a><a href="#pipeline">Pipeline</a><a href="#experiments">Experiments</a><a href="#sam">SAM masks</a><a href="#results">Results</a><a href="#map-demo">Map demo</a><a href="#limits">Limits</a>
+      <a href="#overview">Overview</a><a href="#detector">Detector</a><a href="#data">Data</a><a href="#versions">Earlier versions</a><a href="#attention">Attention designs</a><a href="#alignment">Alignment</a><a href="#vlcmu">VL-CMU-CD + SAM</a><a href="#outdoor">Outdoor transfer</a>
     </nav>
   </header>
 
   <main id="main">
     <section class="hero" id="overview">
       <div class="hero-copy">
-        <p class="kicker"><span class="status-dot"></span> HONOURS PROJECT · PERCEPTION &amp; MAPPING</p>
-        <h1>Scene change<br><em>detection</em></h1>
-        <p class="hero-dek">Compare views from different visits, predict what changed, and collect evidence for a map update. This page follows the work from detector experiments to an exploratory two-visit 3D demo.</p>
-        <div class="hero-meta"><span>BENCHMARK<b>VL-CMU-CD official test domains</b></span><span>CURRENT BEST<b>Fresh token-bottleneck, four-head model</b></span></div>
+        <p class="kicker"><span class="status-dot"></span> HONOURS PROJECT · VISUAL CHANGE DETECTION</p>
+        <h1>Comparing scenes<br><em>across visits</em></h1>
+        <p class="hero-dek">Given a reference image and a current image, predict which pixels belong to added, removed, or moved content. This report follows the experiments from the original RSCD detector through new attention designs, SAM object masks, and the open question of outdoor transfer.</p>
+        <div class="hero-meta"><span>CORE TASK<b>Image pair → binary change mask</b></span><span>FEATURE BACKBONE<b>Frozen DINOv2 ViT-S/14</b></span></div>
       </div>
       <aside class="hero-side">
-        <span class="side-label">THE RESEARCH QUESTION</span>
-        <p>Can a robot distinguish a persistent scene change from viewpoint, alignment, and segmentation errors—and use the result safely in a map?</p>
-        <a href="#results">See the test results <span aria-hidden="true">↓</span></a>
+        <span class="side-label">THE QUESTION</span>
+        <p>Can visual features tell a real scene change from ordinary differences in viewpoint, appearance, or alignment?</p>
+        <a href="#versions">Follow the experiment history <span aria-hidden="true">↓</span></a>
       </aside>
-      <div class="hero-flow" aria-label="Scene change pipeline">
-        <a href="#pipeline"><b>01</b><span>PAIR</span><small>Old and current views</small></a><i aria-hidden="true">→</i>
-        <a href="#experiments"><b>02</b><span>DETECT</span><small>Predict pixel evidence</small></a><i aria-hidden="true">→</i>
-        <a href="#sam"><b>03</b><span>REFINE</span><small>Use object masks</small></a><i aria-hidden="true">→</i>
-        <a href="#map-demo"><b>04</b><span>PROJECT</span><small>Accumulate map candidates</small></a>
+      <div class="hero-flow" aria-label="Image pair detector flow">
+        <a href="#data"><b>01</b><span>PAIR</span><small>Reference + current view</small></a><i aria-hidden="true">→</i>
+        <a href="#detector"><b>02</b><span>FEATURES</span><small>Extract both images</small></a><i aria-hidden="true">→</i>
+        <a href="#attention"><b>03</b><span>COMPARE</span><small>Exchange pair evidence</small></a><i aria-hidden="true">→</i>
+        <a href="#vlcmu"><b>04</b><span>MASK</span><small>Predict changed pixels</small></a>
       </div>
     </section>
 
     <section class="intro section" aria-labelledby="abstract-title">
-      <div class="section-heading"><span class="section-number">00</span><div><p class="kicker">PROJECT SUMMARY</p><h2 id="abstract-title">A change mask is evidence, not an edit command.</h2></div></div>
+      <div class="section-heading"><span class="section-number">00</span><div><p class="kicker">PROJECT SUMMARY</p><h2 id="abstract-title">A sequence of detector versions and controlled comparisons.</h2></div></div>
       <div class="intro-grid">
-        <p class="abstract-text">EnvReact studies camera-only map maintenance across visits. The detector takes an image pair and predicts a 2D binary mask. In the map demo, selected masks are projected into shared VGGT point maps and combined across views to mark candidate regions for review. The current experiments test model design and SAM-based object-mask expansion; they do not establish a reliable automatic map-update policy.</p>
-        <div class="quick-links"><p class="kicker">JUMP TO</p><a href="#experiments">Model experiments <span>fresh heads + frozen DINOv2 ↗</span></a><a href="#sam">SAM post-processing <span>same checkpoint, paired comparison ↗</span></a><a href="#map-demo">Two-visit map demo <span>candidate regions ↗</span></a></div>
+        <p class="abstract-text">The work began with the upstream Robust Scene Change Detection (RSCD) model. It was fine-tuned on ChangeSim and SceneDiff, then a set of new pair-interaction modules was trained from fresh initialization while keeping DINOv2 frozen. After comparing the architectures, we tested LoFTR as an alignment step and SAM as an object-mask post-processor. The strongest validation result is not automatically the strongest cross-dataset result, so each score below is tied to its dataset and protocol.</p>
+        <div class="quick-links"><p class="kicker">REPORT PATH</p><a href="#detector">How the detector works <span>features → pair interaction ↗</span></a><a href="#attention">What attention designs were tested <span>nine fresh designs ↗</span></a><a href="#outdoor">The open transfer question <span>indoor → outdoor? ↗</span></a></div>
       </div>
       <div class="status-panel" aria-label="Project status summary">
-        <article><b>Implemented</b><span>VL-CMU-CD training, official test evaluation, and SAM mask expansion.</span></article>
-        <article><b>Promising</b><span>SAM raised macro per-pair F1 on each of the six evaluated model/test comparisons.</span></article>
-        <article><b>Unverified</b><span>Reliable lab localization and ground-truth-verified 3D map updates.</span></article>
+        <article><b>Tested</b><span>ChangeSim, SceneDiff, VL-CMU-CD, indoor PASLCD, and two lab still pairs.</span></article>
+        <article><b>Current result</b><span>SAM raised macro per-pair F1 in all six VL-CMU-CD model/test comparisons.</span></article>
+        <article><b>Still open</b><span>Do the indoor-trained models transfer to outdoor scenes?</span></article>
       </div>
     </section>
 
-    <section class="pipeline-section section" id="pipeline">
-      <div class="section-heading"><span class="section-number">01</span><div><p class="kicker">END-TO-END FLOW</p><h2>From two visits to a map-update candidate.</h2></div></div>
-      <p class="section-lead">The pipeline has an image-pair stage and a later 3D evidence stage. Errors in view matching or geometry can look like scene changes, so every stage needs an inspection or quality check.</p>
-      <ol class="pipeline-list">
-        <li><span>01</span><div><h3>Choose views</h3><p>Sample frames from the old and new visits and select views with overlapping scene content.</p></div><small>PAIR SELECTION</small></li>
-        <li><span>02</span><div><h3>Align and compare</h3><p>Optionally align the pair, then run the image-pair detector to predict changed pixels.</p></div><small>2D EVIDENCE</small></li>
-        <li><span>03</span><div><h3>Expand with object masks</h3><p>Use SAM segments to extend detector-positive evidence over a likely object region.</p></div><small>POST-PROCESSING</small></li>
-        <li><span>04</span><div><h3>Project into shared geometry</h3><p>Use the jointly reconstructed VGGT point maps to place per-view evidence in one coordinate frame.</p></div><small>3D ASSOCIATION</small></li>
-        <li><span>05</span><div><h3>Aggregate and review</h3><p>Combine evidence across views and mark candidate regions for a person to inspect.</p></div><small>MAP CANDIDATES</small></li>
-        <li><span>06</span><div><h3>Validate before updating</h3><p>Check persistence, visibility, alignment, and false positives before considering a bounded map edit.</p></div><small>NOT YET VALIDATED</small></li>
-      </ol>
+    <section class="architecture-section section" id="detector">
+      <div class="section-heading"><span class="section-number">01</span><div><p class="kicker">COMMON DETECTOR</p><h2>Two images enter; a pixel mask comes out.</h2></div></div>
+      <p class="section-lead">Both views pass through the same DINOv2 ViT-S/14 feature extractor. A pair-interaction module compares their feature grids, then a two-class convolutional decoder predicts changed versus unchanged for each pixel.</p>
+      <div class="architecture-flow" aria-label="Image pair detection architecture"><div><b>REFERENCE IMAGE</b><span>Earlier or comparison view</span></div><i aria-hidden="true">→</i><div><b>FROZEN DINOv2</b><span>Shared visual features</span></div><i aria-hidden="true">→</i><div><b>PAIR INTERACTION</b><span>One tested comparison design</span></div><i aria-hidden="true">→</i><div><b>MASK DECODER</b><span>Pixel-level change logits</span></div><i aria-hidden="true">←</i><div><b>CURRENT IMAGE</b><span>New or query view</span></div></div>
+      <div class="project-evidence"><div><span class="tag">EARLIER FINE-TUNING</span><h3>Start from the pretrained detector</h3><p>The upstream CMU RSCD weights initialize the model. Fine-tuning updates only the cross-attention blocks; DINOv2 and the mask decoder stay frozen.</p></div><div><span class="tag">FRESH ARCHITECTURE SUITE</span><h3>Change the pair-comparison rule</h3><p>Each new interaction design and decoder starts from fresh random weights. No SceneDiff-learned attention weights are carried into these runs; only the pretrained DINOv2 backbone remains.</p></div></div>
     </section>
 
-    <section class="methods-section section" id="experiments">
-      <div class="section-heading"><span class="section-number">02</span><div><p class="kicker">DETECTOR EXPERIMENTS</p><h2>What we tested—and what the evidence says.</h2></div></div>
-      <p class="section-lead">Earlier experiments fine-tuned the upstream Robust Scene Change Detection model on ChangeSim and SceneDiff. Later architecture comparisons kept the DINOv2 backbone frozen and freshly initialized the interaction modules.</p>
+    <section class="pipeline-section section" id="data">
+      <div class="section-heading"><span class="section-number">02</span><div><p class="kicker">DATA &amp; PAIR CONSTRUCTION</p><h2>Each dataset asks a slightly different question.</h2></div></div>
+      <div class="page-section-list">
+        <article><span>REAL SCENES · INDOOR FOCUS</span><h3>SceneDiff</h3><p>SceneDiff annotates added, removed, and moved objects across video views. EnvReact converts those labels into image-pair masks by selecting an overlapping reference, estimating a homography, warping labels, and combining the changed regions. This is a pairwise proxy, not SceneDiff’s full 3D co-registration protocol.</p></article>
+        <article><span>SYNTHETIC · INDUSTRIAL</span><h3>ChangeSim</h3><p>ChangeSim provides synthetic warehouse imagery and pixel labels. It was used first for fine-tuning, then as a second training domain to test whether adding visual variation helped the fresh architectures.</p></article>
+        <article><span>OFFICIAL TEST DOMAINS</span><h3>VL-CMU-CD</h3><p>The latest model runs use the upstream group-indexed train and validation split. Official aligned, Diff-1, and Diff-2 test sets are evaluated separately, with the validation-selected pixel threshold held fixed.</p></article>
+        <article><span>CROSS-DATASET CHECKS</span><h3>PASLCD and lab pairs</h3><p>PASLCD indoor scenes and two lab still pairs were used for exploratory transfer checks. These use different pair-selection protocols and do not support direct ranking against SceneDiff or VL-CMU-CD.</p></article>
+      </div>
+    </section>
+
+    <section class="comparison-section section" id="versions">
+      <div class="section-heading"><span class="section-number">03</span><div><p class="kicker">EARLIER MODEL VERSIONS</p><h2>From pretrained baseline to fresh pair designs.</h2></div></div>
+      <p class="section-lead">The project first asked whether fine-tuning the existing detector helped. The later architecture suite then changed how the two feature maps interact. Scores in different rows use different datasets and protocols; treat them as a history of experiments, not one shared leaderboard.</p>
+      <div class="table-wrap"><table><caption>Chronological model development</caption><thead><tr><th scope="col">Version</th><th scope="col">Training / setup</th><th scope="col">Reported result</th><th scope="col">What it told us</th></tr></thead><tbody>
+        <tr><th scope="row">CMU pretrained RSCD</th><td>Upstream detector, no EnvReact fine-tuning</td><td>SceneDiff test 0.2274; ChangeSim Warehouse 5 F1 0.1237</td><td>Reference baseline for later fine-tuning.</td></tr>
+        <tr><th scope="row">ChangeSim fine-tune · one sequence</th><td>One ChangeSim sequence; cross-attention updated</td><td>Validation 0.4544; Warehouse 5 F1 0.1857</td><td>Improved over baseline within the held-out ChangeSim warehouse.</td></tr>
+        <tr><th scope="row">ChangeSim fine-tune · multi-sequence</th><td>3,271 pairs across 24 sequences; Warehouse 4 validation</td><td>Warehouse 4 validation 0.3274; Warehouse 5 F1 0.2428</td><td>More warehouse diversity helped within ChangeSim; PASLCD indoor transfer did not show a reliable gain.</td></tr>
+        <tr><th scope="row">SceneDiff fine-tune</th><td>Real-scene pair masks; frozen DINOv2 and decoder</td><td>Expanded run: validation 0.4286; inspected test 0.3687</td><td>Encouraging for SceneDiff, but the test set was inspected during development.</td></tr>
+        <tr><th scope="row">Fresh attention architectures</th><td>Frozen DINOv2; new interaction modules and decoder randomly initialized</td><td>SceneDiff validation: token bottleneck 0.4863; explicit difference 0.4835</td><td>These two designs led the single-seed internal comparison, with a very small gap.</td></tr>
+      </tbody></table></div>
+      <p class="note">The fine-tuned RSCD runs load learned CMU weights. The later fresh-architecture runs do not load learned SceneDiff interaction weights. DINOv2 is pretrained and frozen in both experiment families.</p>
+    </section>
+
+    <section class="methods-section section" id="attention">
+      <div class="section-heading"><span class="section-number">04</span><div><p class="kicker">PAIR-INTERACTION ARCHITECTURES</p><h2>Nine ways to compare the two feature maps.</h2></div></div>
+      <p class="section-lead">The fresh suite keeps the feature extractor and mask decoder recipe fixed while changing how information moves between the reference and current image. The table gives the SceneDiff-only internal validation F1 for each design.</p>
       <div class="method-grid">
-        <article class="method-card"><div class="method-top"><span class="method-id">A</span><span class="tag">FRESH PAIR INTERACTION</span></div><h3>Token bottleneck</h3><p>Four-head attention with a compact set of learned tokens exchanges information between the two views. It was the strongest fresh design in the earlier SceneDiff comparison, but that validation set was small and the experiment used one seed.</p><div class="method-output"><b>Current run</b><span>Best VL-CMU-CD validation F1: 0.711</span></div></article>
-        <article class="method-card"><div class="method-top"><span class="method-id">B</span><span class="tag">FRESH PAIR INTERACTION</span></div><h3>Explicit feature difference</h3><p>Directly exposes the feature difference between the reference and query to a trainable decoder. It performed close to token bottleneck in the earlier SceneDiff experiments, but scored lower in this VL-CMU-CD run.</p><div class="method-output"><b>Current run</b><span>Best VL-CMU-CD validation F1: 0.684</span></div></article>
-        <article class="method-card"><div class="method-top"><span class="method-id">C</span><span class="tag">ALIGNMENT ABLATION</span></div><h3>LoFTR plus a homography</h3><p>LoFTR finds image correspondences; RANSAC fits a single 2D warp. In the controlled SceneDiff comparison, this preprocessing reduced scores for both token bottleneck and global attention. One homography cannot represent depth-dependent scene motion.</p><div class="method-output"><b>Interpretation</b><span>Alignment did not improve these runs; LoFTR is not a change detector.</span></div></article>
-        <article class="method-card"><div class="method-top"><span class="method-id">D</span><span class="tag">FROZEN BACKBONE</span></div><h3>VL-CMU-CD evaluation</h3><p>The two fresh architectures were trained using the upstream group-indexed train/validation split with stride-four image pairs. DINOv2 stayed frozen; new interaction and decoder weights started from random initialization.</p><div class="method-output"><b>Protocol note</b><span>One seed; this does not reproduce the paper’s full training recipe.</span></div></article>
+        <article class="method-card"><div class="method-top"><span class="method-id">01</span><span class="tag">GLOBAL · ONE HEAD</span></div><h3>Global cross-attention</h3><p>Every patch in one image can compare with every patch in the other, in both directions. One head learns a single matching pattern. This is the simplest fresh attention control.</p><div class="method-output"><b>SceneDiff val F1</b><span>0.3755</span></div></article>
+        <article class="method-card"><div class="method-top"><span class="method-id">02</span><span class="tag">GLOBAL · FOUR HEADS</span></div><h3>Multi-head global attention</h3><p>The same all-to-all, bidirectional comparison uses four heads. Each head can learn a different relation—such as shape, texture, or correspondence—before their outputs are combined.</p><div class="method-output"><b>SceneDiff val F1</b><span>0.3813</span></div></article>
+        <article class="method-card"><div class="method-top"><span class="method-id">03</span><span class="tag">NO-MATCH OPTION</span></div><h3>Null-match attention</h3><p>Adds a learned “no corresponding content” key/value. A patch can choose not to match anything in the other image, which may suit newly appearing or missing objects.</p><div class="method-output"><b>SceneDiff val F1</b><span>0.3872</span></div></article>
+        <article class="method-card"><div class="method-top"><span class="method-id">04</span><span class="tag">GLOBAL + LOCAL</span></div><h3>Global-local attention</h3><p>Combines broad image-wide matching with a local 7×7 patch neighborhood. The local branch favors nearby correspondences; the global branch can handle larger displacement.</p><div class="method-output"><b>SceneDiff val F1</b><span>0.3690</span></div></article>
+        <article class="method-card"><div class="method-top"><span class="method-id">05</span><span class="tag">COMPACT PAIR SUMMARY</span></div><h3>Token-bottleneck Transformer</h3><p>Compresses each feature grid into eight learned summary tokens, mixes the two token sets with a small Transformer, then broadcasts the shared context back to the image patches.</p><div class="method-output"><b>SceneDiff val F1</b><span>0.4863 · strongest in this run</span></div></article>
+        <article class="method-card"><div class="method-top"><span class="method-id">06</span><span class="tag">LOCAL MATCHING</span></div><h3>Local correlation volume</h3><p>Computes normalized feature similarity in a 7×7 neighborhood around each patch in the other image, making nearby match evidence explicit.</p><div class="method-output"><b>SceneDiff val F1</b><span>0.3921</span></div></article>
+        <article class="method-card"><div class="method-top"><span class="method-id">07</span><span class="tag">ADAPTIVE SAMPLING</span></div><h3>Deformable attention</h3><p>Each query predicts eight sampling offsets and attention weights, then reads only those selected locations in the other feature grid instead of comparing with every patch.</p><div class="method-output"><b>SceneDiff val F1</b><span>0.4115</span></div></article>
+        <article class="method-card"><div class="method-top"><span class="method-id">08</span><span class="tag">FINE + COARSE CONTEXT</span></div><h3>Multi-scale attention</h3><p>Runs bidirectional cross-attention on the full grid and pooled 12×12 and 6×6 grids, then learns how much each resolution contributes.</p><div class="method-output"><b>SceneDiff val F1</b><span>0.3555</span></div></article>
+        <article class="method-card"><div class="method-top"><span class="method-id">09</span><span class="tag">EXPLICIT DIFFERENCE</span></div><h3>Feature-difference gating</h3><p>Computes the absolute difference between DINOv2 feature maps, learns gates on that difference, and injects it into both representations before mask decoding.</p><div class="method-output"><b>SceneDiff val F1</b><span>0.4835 · close to token bottleneck</span></div></article>
       </div>
-      <aside class="takeaway"><b>Training setup</b><p>2,976 training pairs and 364 validation pairs; 87 training groups and 11 validation groups. Official test evaluation used 429 aligned pairs, 750 Diff-1 pairs, and 646 Diff-2 pairs. The reported test metric below is macro-average F1 per pair.</p></aside>
+      <aside class="takeaway"><b>Mixed-data follow-up</b><p>Training the same variants on SceneDiff plus ChangeSim produced a best two-domain macro F1 of 0.3970 for token bottleneck among the first five designs. Among the four later designs, explicit difference reached 0.4384. These are averages across SceneDiff and synthetic ChangeSim validation; they are not directly comparable to the SceneDiff-only scores above or evidence of outdoor transfer.</p></aside>
     </section>
 
-    <section class="section" id="sam">
-      <div class="section-heading"><span class="section-number">03</span><div><p class="kicker">SAM OBJECT MASKS</p><h2>Use segmentation to refine the detector’s evidence.</h2></div></div>
+    <section class="section" id="alignment">
+      <div class="section-heading"><span class="section-number">05</span><div><p class="kicker">ALIGNMENT EXPERIMENT</p><h2>LoFTR matches images; it does not predict changes.</h2></div></div>
       <div class="intro-grid">
-        <p class="abstract-text">SAM generates object masks from the reference image. For each mask, the post-processing checks what fraction overlaps the detector’s positive pixels. If that fraction reaches the overlap threshold selected on validation (0.25 for both models), it unions the whole SAM mask into the prediction. The detector checkpoint and its validation-selected pixel threshold remain the same in raw and SAM comparisons.</p>
-        <div class="quick-links"><p class="kicker">WHAT THE RULE DOES</p><a href="#results">Can recover missed object pixels <span>recall rises ↗</span></a><a href="#results">Can add unchanged object pixels <span>precision trade-off ↗</span></a><a href="#limits">Does not decide whether an object changed <span>needs evidence ↗</span></a></div>
+        <p class="abstract-text">LoFTR finds correspondences between a reference and query image. RANSAC then fits one homography, and the reference is warped before detector training or inference. This tests alignment as preprocessing, not as a new attention architecture.</p>
+        <div class="quick-links"><p class="kicker">SCENEDIFF VALIDATION</p><a href="#alignment">Global four-head <span>0.3813 → 0.3394 aligned ↘</span></a><a href="#alignment">Token bottleneck <span>0.4863 → 0.4117 aligned ↘</span></a><a href="#vlcmu">Result <span>this warp did not help ↗</span></a></div>
       </div>
-      <div class="architecture-flow" aria-label="SAM post-processing steps"><div><b>1 · DETECTOR</b><span>Predict raw change probability and threshold it.</span></div><i aria-hidden="true">→</i><div><b>2 · SAM</b><span>Generate object masks on the reference view.</span></div><i aria-hidden="true">→</i><div><b>3 · OVERLAP</b><span>Keep masks with at least 25% detector overlap.</span></div><i aria-hidden="true">→</i><div><b>4 · UNION</b><span>Expand the mask and compare with raw output.</span></div></div>
-      <p class="flow-note"><b>Why the gain can be limited:</b> a segmentation model identifies regions that look like objects; it does not know which object moved or changed. Expanding a partially correct detector region can improve recall while adding false-positive pixels.</p>
+      <p class="flow-note"><b>Interpretation:</b> one 2D homography cannot represent depth-dependent motion in a 3D scene. This result is negative for this alignment setup; it is not a verdict on LoFTR as a matcher in other roles.</p>
     </section>
 
-    <section class="comparison-section section" id="results">
-      <div class="section-heading"><span class="section-number">04</span><div><p class="kicker">OFFICIAL TEST RESULTS</p><h2>SAM improves macro F1, but the paper remains ahead.</h2></div></div>
-      <p class="section-lead">Each row uses the official VL-CMU-CD test domain. The raw and SAM columns use the same detector checkpoint and validation-selected thresholds. Paper results are from the standard RSCD model; our fresh-architecture runs use a different, single-seed training setup.</p>
-      <div class="table-wrap"><table><caption>Macro-average F1 per image pair — paper comparison metric</caption><thead><tr><th scope="col">Official test domain</th><th scope="col">Paper standard RSCD</th><th scope="col">Token bottleneck · raw</th><th scope="col">Token bottleneck · + SAM</th><th scope="col">Explicit difference · raw</th><th scope="col">Explicit difference · + SAM</th></tr></thead><tbody>
+    <section class="comparison-section section" id="vlcmu">
+      <div class="section-heading"><span class="section-number">06</span><div><p class="kicker">VL-CMU-CD + SAM</p><h2>Official test comparison of two fresh designs.</h2></div></div>
+      <p class="section-lead">The fresh token-bottleneck and explicit-difference architectures were trained on VL-CMU-CD with DINOv2 frozen and the new interaction/decoder weights randomly initialized. For SAM post-processing, a SAM object mask was expanded when at least 25% overlapped the detector’s change prediction. That overlap threshold was selected on validation and held fixed on each test set.</p>
+      <div class="table-wrap"><table><caption>Macro-average F1 per image pair — paper comparison metric</caption><thead><tr><th scope="col">Official test domain</th><th scope="col">Paper standard RSCD</th><th scope="col">Token · raw</th><th scope="col">Token · + SAM</th><th scope="col">Difference · raw</th><th scope="col">Difference · + SAM</th></tr></thead><tbody>
         <tr><th scope="row">Aligned</th><td>0.795</td><td>0.659</td><td class="metric-good">0.667 (+0.008)</td><td>0.569</td><td class="metric-good">0.601 (+0.032)</td></tr>
         <tr><th scope="row">Diff-1</th><td>0.760</td><td>0.649</td><td class="metric-good">0.651 (+0.003)</td><td>0.567</td><td class="metric-good">0.591 (+0.024)</td></tr>
         <tr><th scope="row">Diff-2</th><td>0.739</td><td>0.644</td><td class="metric-good">0.648 (+0.004)</td><td>0.550</td><td class="metric-good">0.572 (+0.022)</td></tr>
       </tbody></table></div>
-      <p class="note">SAM raised macro per-pair F1 in all six comparisons. Token-bottleneck pooled pixel F1 decreased slightly after expansion on all three test domains; explicit-difference pooled pixel F1 increased slightly on all three. The paper’s 0.739 Diff-2 result is not beaten. See the <a class="external-link" href="https://arxiv.org/abs/2409.16850" target="_blank" rel="noopener">RSCD paper ↗</a>.</p>
-      <div class="status-panel"><article><b>Token bottleneck · validation</b><span>Macro F1 0.576 → 0.603 after SAM expansion.</span></article><article><b>Explicit difference · validation</b><span>Macro F1 0.562 → 0.603 after SAM expansion.</span></article><article><b>Test protocol</b><span>SAM overlap threshold selected on validation, then held fixed for test.</span></article></div>
-    </section>
-
-    <section class="architecture-section section" id="map-demo">
-      <div class="section-heading"><span class="section-number">05</span><div><p class="kicker">TWO-VISIT MAP DEMO</p><h2>From mask predictions to candidate 3D regions.</h2></div></div>
-      <p class="section-lead">The lab-video prototype connected frame sampling, VGGT reconstruction, pair selection, mask prediction, and multi-view evidence aggregation. Selected frames from both visits were jointly reconstructed so they could be inspected in a shared coordinate frame.</p>
-      <div class="architecture-flow" aria-label="Two-visit map demonstration flow"><div><b>OLD + NEW VIDEO</b><span>Sample views from two lab visits.</span></div><i aria-hidden="true">→</i><div><b>JOINT VGGT</b><span>Build shared, uncalibrated point maps.</span></div><i aria-hidden="true">→</i><div><b>PAIR MASKS</b><span>Select cross-visit views; predict and project evidence.</span></div><i aria-hidden="true">→</i><div><b>VIEW VOTING</b><span>Combine support and mark candidates.</span></div><i aria-hidden="true">→</i><div><b>REVIEWER</b><span>Inspect in the point-cloud viewer.</span></div></div>
-      <div class="project-evidence"><div><span class="tag">LATEST DENSE-FRAME RUN</span><h3>Candidate regions for inspection</h3><p>The 0.25-second sampling run marked 113 old-side and 121 new-side candidate voxels after multi-view voting. These are hypotheses, not true-positive counts or accuracy scores.</p></div><div><span class="tag">VIEWER EXPORT</span><h3>Dense point maps, not a solid mesh</h3><p>The current viewer export contains 319,293 old-visit points and 427,278 new-visit points. VGGT coordinates are not metric, and the viewer is a review tool—not an accepted map update.</p></div></div>
-      <p class="flow-note"><b>Interpretation:</b> no hand-labeled ground truth is available for the lab videos. The candidate counts cannot establish precision, recall, or whether a map edit would be correct.</p>
+      <p class="note">SAM raised macro per-pair F1 in all six comparisons. Token-bottleneck pooled pixel F1 decreased slightly after expansion on all three test domains; explicit-difference pooled pixel F1 increased slightly. Both models remain below the paper’s standard-model results. This is a single-seed experiment and does not reproduce the paper’s complete training recipe. <a class="external-link" href="https://arxiv.org/abs/2409.16850" target="_blank" rel="noopener">RSCD paper ↗</a></p>
+      <div class="status-panel"><article><b>Token validation</b><span>Macro per-pair F1 0.576 → 0.603 with SAM.</span></article><article><b>Difference validation</b><span>Macro per-pair F1 0.562 → 0.603 with SAM.</span></article><article><b>Why SAM is limited</b><span>SAM segments objects; it does not determine whether an object changed. Expansion can raise recall and also add false positives.</span></article></div>
     </section>
 
     <section class="gaps-section section" id="limits">
-      <div class="section-heading"><span class="section-number">06</span><div><p class="kicker">LIMITS &amp; NEXT STEPS</p><h2>The prototype is connected; map updates are not validated.</h2></div></div>
-      <div class="gap-grid"><article><span>01</span><h3>Viewpoint and alignment</h3><p>LoFTR plus one homography did not improve the controlled detector scores. Reliable localization between visits is still unresolved.</p></article><article><span>02</span><h3>False-positive masks</h3><p>Detector and SAM expansion can label unchanged surfaces. The object-overlap rule is a simple ablation, not a learned change-aware segmenter.</p></article><article><span>03</span><h3>Limited evidence</h3><p>The VL-CMU-CD comparisons use one seed and a training setup different from the paper. Lab videos have no labeled masks.</p></article><article><span>04</span><h3>Safe map policy</h3><p>Candidate evidence has not been validated against ground-truth 3D changes. No bounded add/remove/replace policy has been demonstrated.</p></article></div>
-      <p class="conclusion"><b>Current conclusion.</b> SAM object masks provide a small-to-moderate macro-F1 gain in these test comparisons, especially for explicit-difference. This does not make the masks reliable enough for automatic map edits. The next useful step is to inspect per-pair gains and false positives, then test a change-aware object-selection rule under repeated seeds and labeled scenes.</p>
+      <div class="section-heading"><span class="section-number">07</span><div><p class="kicker">WHAT THE RESULTS DO NOT SHOW</p><h2>Promising comparisons still need broader validation.</h2></div></div>
+      <div class="gap-grid"><article><span>01</span><h3>One seed</h3><p>Small architecture gaps may be random variation. Repeated runs are needed before claiming a reliable winner.</p></article><article><span>02</span><h3>Different protocols</h3><p>SceneDiff, ChangeSim, PASLCD, and VL-CMU-CD use different data and pair construction. Their F1 values should not be combined into one ranking.</p></article><article><span>03</span><h3>Noisy masks</h3><p>The two lab still pairs show plausible regions and false positives, but the sample is too small and labels too coarse for a lab benchmark.</p></article><article><span>04</span><h3>Alignment sensitivity</h3><p>Camera displacement can appear as a change. The tested single-homography alignment did not improve SceneDiff validation results.</p></article></div>
     </section>
 
-    <section class="references-section section" id="references">
-      <div class="section-heading"><span class="section-number">07</span><div><p class="kicker">SOURCES</p><h2>Reports and methods</h2></div></div>
-      <ol class="reference-list"><li>Parida et al. “Robust Scene Change Detection.” <a href="https://arxiv.org/abs/2409.16850" target="_blank" rel="noopener">Paper and benchmark ↗</a></li><li>Kirillov et al. “Segment Anything.” <a href="https://segment-anything.com/" target="_blank" rel="noopener">Project page ↗</a></li><li>EnvReact experiments: upstream RSCD fine-tuning, fresh attention architectures, LoFTR alignment, VL-CMU-CD comparisons, and the VGGT two-visit prototype. Results and limits summarized on this page are also recorded in the project reports.</li></ol>
+    <section class="references-section section" id="outdoor">
+      <div class="section-heading"><span class="section-number">08</span><div><p class="kicker">NEXT QUESTION · OUTDOOR TRANSFER</p><h2>Do indoor-trained change cues transfer outside?</h2></div></div>
+      <div class="intro-grid">
+        <p class="abstract-text">A key next question was whether models developed on indoor scenes also work outdoors, where lighting, scale, background texture, vegetation, and viewpoint can differ. The current cross-dataset PASLCD checks cover its five indoor scenes only; its five outdoor scenes have not yet been evaluated. Obvious outdoor SceneDiff categories were also excluded from the fine-tuning data, leaving outdoor generalization unverified.</p>
+        <div class="quick-links"><p class="kicker">WHAT WE KNOW SO FAR</p><a href="#outdoor">PASLCD indoor · 250 queries <span>baseline F1 0.1196 ↗</span></a><a href="#outdoor">Single-sequence fine-tune <span>F1 0.1197 pooled ↗</span></a><a href="#outdoor">Outdoor PASLCD scenes <span>not evaluated yet</span></a></div>
+      </div>
+      <div class="status-panel"><article><b>Indoor transfer was weak</b><span>The single-sequence ChangeSim fine-tune barely changed pooled PASLCD indoor F1; macro image F1 declined.</span></article><article><b>More synthetic data was not enough</b><span>The multi-sequence ChangeSim checkpoint did not improve aggregate PASLCD indoor performance.</span></article><article><b>Outdoor test is next</b><span>Evaluate the five PASLCD outdoor scenes with a fixed source-domain threshold and inspect per-scene masks.</span></article></div>
+      <p class="flow-note"><b>Takeaway:</b> transfer to outdoor scenes is a motivation and a planned evaluation—not a result we can claim yet. The current PASLCD pair-selection protocol is exploratory and differs from the published evaluation protocol.</p>
+      <ol class="reference-list"><li>Project report: <a href="https://arxiv.org/abs/2409.16850" target="_blank" rel="noopener">Robust Scene Change Detection paper and VL-CMU-CD results ↗</a></li><li>Project notes: EnvReact experiment history, SceneDiff fine-tuning, attention architecture comparisons, and PASLCD indoor evaluation.</li></ol>
     </section>
   </main>
-  <footer><a href="#top">Back to top ↑</a><span>HONOURS PROJECT · SCENE CHANGE DETECTION</span><span>Research prototype · not a validated map update</span></footer>
+  <footer><a href="#top">Back to top ↑</a><span>HONOURS PROJECT · SCENE CHANGE DETECTION</span><span>Indoor → outdoor transfer remains open</span></footer>
 </body>
 </html>
