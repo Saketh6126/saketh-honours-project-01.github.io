@@ -11,11 +11,10 @@
 <body>
   <a class="skip-link" href="#main">Skip to report</a>
   <header class="site-header" id="top">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">HP</span><span>HONOURS PROJECTS<small>ROBOTICS · PERCEPTION · NAVIGATION</small></span></a>
     <nav class="project-nav" aria-label="Honours project pages">
-      <a href="pallet-docking.html" aria-current="page">Pallet docking</a>
-      <a href="scene-change-detection.html">Scene change detection</a>
       <a href="objectreact-gibson.html">ObjectReact → Gibson</a>
+      <a href="scene-change-detection.html">Scene change detection</a>
+      <a href="pallet-docking.html" aria-current="page">Pallet docking</a>
     </nav>
     <nav class="section-nav" aria-label="Report sections">
       <a href="#overview">Overview</a><a href="#pipeline">Pipeline</a><a href="#detection">Detection</a><a href="#pose">Pose</a><a href="#docking">Docking</a><a href="#comparison">Compare</a><a href="#gaps">Gaps</a><a href="#references">References</a>
@@ -25,15 +24,15 @@
   <main id="main">
     <section class="hero" id="overview">
       <div class="hero-copy">
-        <p class="kicker"><span class="status-dot"></span> HONOURS PROJECT · TECHNICAL REVIEW</p>
+        <p class="kicker"><span class="status-dot"></span> LITERATURE REVIEW · PALLET DETECTION + DOCKING</p>
         <h1>Pallet detection<br><em>and forklift docking</em></h1>
-        <p class="hero-dek">A method-by-method guide to how a forklift finds a pallet, estimates where its fork openings are, aligns the truck, and engages the load.</p>
-        <div class="hero-meta"><span>PRIMARY SOURCE<b>Köhne et al., 2026 review</b></span><span>REPORT FLOW<b>Detection → Pose → Docking → Load handling</b></span></div>
+        <p class="hero-dek">A review of what I learned from reading research papers on pallet detection and forklift docking: how the methods work, what assumptions they make, and how perception connects to alignment and fork control.</p>
+        <div class="hero-meta"><span>LITERATURE BASE<b>Köhne et al., 2026 review</b></span><span>REPORT FLOW<b>Detection → Pose → Docking → Load handling</b></span></div>
       </div>
       <aside class="hero-side">
         <span class="side-label">START HERE</span>
         <p>Detection answers <b>what is the pallet?</b><br>Pose answers <b>where is it?</b><br>Docking answers <b>how do I align?</b></p>
-        <a href="#pipeline">View the complete handling flow <span aria-hidden="true">↓</span></a>
+        <a href="#pipeline">Explore the methods described in the papers <span aria-hidden="true">↓</span></a>
       </aside>
       <div class="hero-flow" aria-label="Report outline">
         <a href="#detection"><b>01</b><span>DETECT</span><small>Find the carrier</small></a><i aria-hidden="true">→</i>

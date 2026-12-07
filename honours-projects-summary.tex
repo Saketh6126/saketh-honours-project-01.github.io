@@ -1,0 +1,59 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.82in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+\pdfmapfile{+cm.map}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\definecolor{accent}{HTML}{176B70}
+\definecolor{muted}{HTML}{536574}
+\newcommand{\eyebrow}[1]{{\small\textcolor{accent}{\textbf{#1}}}}
+\newcommand{\reportlink}[2]{\href{#1}{\textcolor{accent}{\textbf{#2}}}}
+\begin{document}
+\eyebrow{PROJECT REPORTS \quad | \quad ROBOTICS - PERCEPTION - NAVIGATION}\par
+\vspace{0.7em}
+{\Huge\bfseries Project summaries}\par
+{\large\textcolor{muted}{Three reports on perception, planning, and control in robotic systems.}}\par
+\textbf{Website:} \href{https://saketh-honours-project-01.github.io/}{saketh-honours-project-01.github.io}
+\vspace{0.2em}\hrule\vspace{0.6em}
+
+\section*{\textcolor{accent}{01. Extending ObjectReact to Gibson}}
+\eyebrow{ROBOT NAVIGATION - GIBSON POINTNAV}
+
+This adaptation converts Gibson PointNav episodes into object-guided navigation data. Habitat supplies shortest-path demonstrations and rendered RGB and depth frames. FastSAM proposes masks, while LightGlue associates regions across views. The resulting 3D object graph is scored with Dijkstra after the coordinate goal is projected into the final image and assigned to a mask. Goal-relative costs and robot-frame waypoints form the training-data handoff for ObjectReact.
+
+\textbf{Core question:} How can an object-guided local controller be trained when Gibson provides coordinate goals and no persistent object labels?
+
+\reportlink{https://saketh-honours-project-01.github.io/objectreact-gibson.html}{Read the ObjectReact to Gibson report.}
+
+\section*{\textcolor{accent}{02. Comparing scenes across visits}}
+\eyebrow{VISUAL PERCEPTION - SCENE UNDERSTANDING}
+
+This project studies pixel-level detection of added, removed, or moved content between reference and current images. The report traces pretrained detector fine-tuning and new pair-interaction architectures, then examines image alignment, SAM object-mask post-processing, and cross-dataset results. It separates internal validation comparisons from official test results and identifies outdoor transfer as an open question.
+
+\textbf{Core question:} Can visual features separate real scene changes from viewpoint, appearance, and alignment differences?
+
+\reportlink{https://saketh-honours-project-01.github.io/scene-change-detection.html}{Read the scene change report.}
+
+\newpage
+\eyebrow{PROJECT REPORTS \quad | \quad ROBOTICS - PERCEPTION - NAVIGATION}\par
+\vspace{0.7em}
+{\Huge\bfseries Project summaries}\par
+
+\section*{03. What the papers teach about pallet docking}
+\eyebrow{LITERATURE REVIEW - PALLET DETECTION AND FORKLIFT DOCKING}
+
+This report presents knowledge gained from reading research papers on pallet detection and forklift docking. It explains how the literature approaches pallet identification, pose estimation, vehicle alignment, and fork control, then compares the assumptions and limitations of those methods. The focus is on understanding the ideas and how the stages fit together, rather than reporting a newly implemented pallet-docking system.
+
+\textbf{Core question:} What do the research methods teach us about turning pallet observations into a useful pose and a well-aligned docking action?
+
+\reportlink{https://saketh-honours-project-01.github.io/pallet-docking.html}{Read the pallet research review.}
+
+\vspace{1em}
+\subsection*{Shared theme}
+Each report connects perception to a useful representation for action: object-level goal costs for navigation, image-pair evidence for scene changes, and literature-based understanding of pallet pose and docking methods.
+
+\vfill
+\hrule
+\textbf{Visit the project website:} \href{https://saketh-honours-project-01.github.io/}{saketh-honours-project-01.github.io}
+\end{document}

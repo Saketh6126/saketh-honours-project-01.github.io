@@ -4,18 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111315">
-  <meta name="description" content="Honours projects in robotics, perception, and navigation: pallet docking, visual scene change detection, and ObjectReact on Gibson.">
+  <meta name="description" content="Project reports on ObjectReact navigation in Gibson, visual scene change detection, and pallet detection research.">
   <title>Honours Projects | Robotics · Perception · Navigation</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to projects</a>
   <header class="site-header" id="top">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">HP</span><span>HONOURS PROJECTS<small>ROBOTICS · PERCEPTION · NAVIGATION</small></span></a>
     <nav class="project-nav" aria-label="Honours project pages">
-      <a href="pallet-docking.html">Pallet docking</a>
-      <a href="scene-change-detection.html">Scene change detection</a>
       <a href="objectreact-gibson.html">ObjectReact → Gibson</a>
+      <a href="scene-change-detection.html">Scene change detection</a>
+      <a href="pallet-docking.html">Pallet docking</a>
     </nav>
     <nav class="section-nav" aria-label="Home page sections"><a href="#projects">Projects</a><a href="#collection">Collection summary</a></nav>
   </header>
@@ -24,23 +23,23 @@
       <div class="hero-copy">
         <p class="kicker"><span class="status-dot"></span> HONOURS PROJECTS</p>
         <h1>Robotics,<br><em>perception &amp; navigation</em></h1>
-        <p class="hero-dek">A collection of project reports on autonomous forklift handling, visual scene understanding, and learned navigation in Gibson environments.</p>
-        <div class="hero-meta"><span>PROJECTS<b>Three technical reports</b></span><span>TOPICS<b>Perception · planning · control</b></span></div>
+        <p class="hero-dek">Three reports in order: adapting ObjectReact to Gibson, studying scene change detection, and reviewing what pallet-docking papers teach about perception and control.</p>
+        <div class="hero-meta"><span>PROJECTS<b>Three reports</b></span><span>TOPICS<b>Perception · planning · control</b></span></div>
       </div>
       <aside class="hero-side"><span class="side-label">PROJECT COLLECTION</span><p>Explore each report for its task, methods, pipeline, results, and open questions.</p><a href="#projects">Choose a project <span aria-hidden="true">↓</span></a></aside>
-      <div class="hero-flow" aria-label="Project topics"><a href="#pallet"><b>01</b><span>PALLET</span><small>Detection → docking</small></a><i aria-hidden="true">→</i><a href="#change"><b>02</b><span>SCENE CHANGE</span><small>Compare views → mask changes</small></a><i aria-hidden="true">→</i><a href="#objectreact"><b>03</b><span>OBJECTREACT</span><small>Graph costs → local motion</small></a></div>
+      <div class="hero-flow" aria-label="Project topics"><a href="#objectreact"><b>01</b><span>OBJECTREACT</span><small>Graph costs → local motion</small></a><i aria-hidden="true">→</i><a href="#change"><b>02</b><span>SCENE CHANGE</span><small>Compare views → mask changes</small></a><i aria-hidden="true">→</i><a href="#pallet"><b>03</b><span>PALLET RESEARCH</span><small>What the papers teach</small></a></div>
     </section>
     <section class="pipeline-section section" id="projects">
       <div class="section-heading"><span class="section-number">01</span><div><p class="kicker">PROJECT REPORTS</p><h2>Three projects, from sensing to action.</h2></div></div>
       <div class="page-section-list">
-        <article id="pallet"><span>PERCEPTION · ESTIMATION · CONTROL</span><h3>Pallet detection and forklift docking</h3><p>A method-by-method guide to how an autonomous forklift finds a pallet, estimates its pose, aligns the vehicle and forks, and handles the load. Covers camera, LiDAR, learned and geometric methods, along with the assumptions and limitations of each stage.</p><a href="pallet-docking.html">Read the pallet docking report <span aria-hidden="true">↗</span></a></article>
-        <article id="change"><span>VISUAL PERCEPTION · SCENE UNDERSTANDING</span><h3>Comparing scenes across visits</h3><p>Examines pixel-level detection of added, removed, and moved content. Follows detector fine-tuning and fresh pair-interaction designs, then reports alignment, SAM post-processing, cross-dataset checks, and the remaining question of outdoor transfer.</p><a href="scene-change-detection.html">Read the scene change report <span aria-hidden="true">↗</span></a></article>
         <article id="objectreact"><span>ROBOT NAVIGATION · GIBSON POINTNAV</span><h3>Extending ObjectReact to Gibson</h3><p>Adapts ObjectReact’s object-guided controller pipeline to point-goal episodes: Habitat trajectories, FastSAM masks, LightGlue associations, 3D graph weights, projected goal assignment, Dijkstra path costs, and ROS-frame waypoint data.</p><a href="objectreact-gibson.html">Read the ObjectReact report <span aria-hidden="true">↗</span></a></article>
+        <article id="change"><span>VISUAL PERCEPTION · SCENE UNDERSTANDING</span><h3>Comparing scenes across visits</h3><p>Examines pixel-level detection of added, removed, and moved content. Follows detector fine-tuning and pair-interaction designs, then reports alignment, SAM post-processing, cross-dataset checks, and the remaining question of outdoor transfer.</p><a href="scene-change-detection.html">Read the scene change report <span aria-hidden="true">↗</span></a></article>
+        <article id="pallet"><span>RESEARCH REVIEW · PALLET DETECTION</span><h3>What the papers teach about pallet docking</h3><p>A review of knowledge gained from reading pallet-detection and forklift-docking research. It explains the ideas behind detection, pose estimation, vehicle alignment, and fork control, and compares the assumptions and limitations described in the literature.</p><a href="pallet-docking.html">Read the pallet research review <span aria-hidden="true">↗</span></a></article>
       </div>
     </section>
     <section class="intro section" id="collection">
       <div class="section-heading"><span class="section-number">02</span><div><p class="kicker">COLLECTION SUMMARY</p><h2>Perception feeds planning; planning feeds control.</h2></div></div>
-      <div class="intro-grid"><p class="abstract-text">Across the reports, a common theme is turning sensor data into a representation that supports a physical decision. A pallet must become a pose that a forklift can dock to. Two scene views must become evidence of meaningful change. An object graph must become goal-progress information that a learned controller can turn into local motion.</p><div class="quick-links"><p class="kicker">DOWNLOAD</p><a href="honours-projects-summary.pdf">All project summaries <span>PDF report ↗</span></a><a href="https://saketh-honours-project-01.github.io/">Website <span>Project home ↗</span></a></div></div>
+      <div class="intro-grid"><p class="abstract-text">Across the reports, a common theme is turning sensor data into a representation that supports a physical decision. Object-level goal costs can guide a learned local navigation controller. Image-pair models can identify scene changes. Research papers explain how pallet detection, pose estimation, and docking methods work, and where they fall short.</p><div class="quick-links"><p class="kicker">DOWNLOAD</p><a href="honours-projects-summary.pdf">All project summaries <span>PDF report ↗</span></a><a href="https://saketh-honours-project-01.github.io/">Website <span>Project home ↗</span></a></div></div>
     </section>
   </main>
   <footer><a href="#top">Back to top ↑</a><span>HONOURS PROJECTS · ROBOTICS · PERCEPTION · NAVIGATION</span><a href="honours-projects-summary.pdf">Download project summary PDF</a></footer>
