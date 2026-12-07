@@ -46,3 +46,22 @@ html{scroll-padding-top:124px}
 .external-link:hover{color:#c1fff6}
 @media(max-width:1000px){.site-header{display:block;padding:10px 20px 5px}.brand{margin:0 0 7px}.project-nav{justify-content:flex-start;margin:0 -5px 3px}.section-nav{margin:0 -5px}.method-index{top:145px}}
 @media(max-width:700px){html{scroll-padding-top:152px}.site-header{padding:10px 14px 4px}.project-nav a{padding:7px 10px;font-size:10px}.status-panel,.page-section-list{grid-template-columns:1fr}.method-index{top:150px}}
+
+/* Readability pass: make navigation and supporting copy comfortable to scan. */
+.brand{font-size:11px}
+.brand small{font-size:10px}
+.project-nav a{font-size:14px;padding:8px 13px}
+.section-nav a,.method-index a{font-size:13px;padding:8px 12px}
+.kicker,.quick-links .kicker{font-size:11px}
+.hero-meta span{font-size:11px}
+.hero-meta b{font-size:13px}
+.side-label,.hero-flow>a>b,.hero-flow>a>span,.hero-flow>a>small{font-size:12px}
+.hero-side a,.quick-links a span,.project-evidence a{font-size:13px}
+.section-number,.method-id,.status-panel b,.page-section-list article>span,.tag,.takeaway>b,.frame-callout b,.band-number,.gap-grid article>span{font-size:12px}
+.quick-links a,.pipeline-list p,.method-card p,.takeaway p,.pose-card p,.frame-callout,.control-band p:last-child,.control-card p,.project-evidence p,.gap-grid p,.flow-note,.status-panel span,.page-section-list p,.reference-list li,.conclusion{font-size:14px}
+.pipeline-list small,.method-output,.method-output b,.pose-card .formula-note{font-size:12px}
+table{font-size:14px}
+caption,thead th{font-size:12px}
+.note,.small-note{font-size:13px}
+footer{font-size:11px}
+@media(max-width:700px){.project-nav a{font-size:13px}.section-nav a,.method-index a{font-size:12px}.quick-links a{font-size:14px}.hero-meta b{font-size:12px}.section-nav a{padding:7px 10px}}
