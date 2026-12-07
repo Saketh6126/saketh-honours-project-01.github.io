@@ -6,19 +6,13 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{7pt}
 \definecolor{accent}{HTML}{176B70}
-\definecolor{muted}{HTML}{536574}
-\newcommand{\eyebrow}[1]{{\small\textcolor{accent}{\textbf{#1}}}}
 \newcommand{\reportlink}[2]{\href{#1}{\textcolor{accent}{\textbf{#2}}}}
 \begin{document}
-\eyebrow{PROJECT REPORTS \quad | \quad ROBOTICS - PERCEPTION - NAVIGATION}\par
+{\Huge\bfseries Honours Report: Saketh}\par
 \vspace{0.7em}
-{\Huge\bfseries Project summaries}\par
-{\large\textcolor{muted}{Three reports on perception, planning, and control in robotic systems.}}\par
-\textbf{Website:} \href{https://saketh-honours-project-01.github.io/}{saketh-honours-project-01.github.io}
-\vspace{0.2em}\hrule\vspace{0.6em}
+\hrule\vspace{0.6em}
 
-\section*{\textcolor{accent}{01. Extending ObjectReact to Gibson}}
-\eyebrow{ROBOT NAVIGATION - GIBSON POINTNAV}
+\section*{01. Extending ObjectReact to Gibson}
 
 This adaptation converts Gibson PointNav episodes into object-guided navigation data. Habitat supplies shortest-path demonstrations and rendered RGB and depth frames. FastSAM proposes masks, while LightGlue associates regions across views. The resulting 3D object graph is scored with Dijkstra after the coordinate goal is projected into the final image and assigned to a mask. Goal-relative costs and robot-frame waypoints form the training-data handoff for ObjectReact.
 
@@ -26,22 +20,15 @@ This adaptation converts Gibson PointNav episodes into object-guided navigation 
 
 \reportlink{https://saketh-honours-project-01.github.io/objectreact-gibson.html}{Read the ObjectReact to Gibson report.}
 
-\section*{\textcolor{accent}{02. Comparing scenes across visits}}
-\eyebrow{VISUAL PERCEPTION - SCENE UNDERSTANDING}
+\section*{02. Comparing scenes across visits}
 
-This project studies pixel-level detection of added, removed, or moved content between reference and current images. The report traces pretrained detector fine-tuning and new pair-interaction architectures, then examines image alignment, SAM object-mask post-processing, and cross-dataset results. It separates internal validation comparisons from official test results and identifies outdoor transfer as an open question.
+The experiments compare nine attention architectures for deciding how reference and current images should interact. The strongest fresh designs were then evaluated on VL-CMU-CD, followed by a SAM post-processing experiment that expanded predicted changes to object masks. Token bottleneck led SceneDiff validation at F1 0.4863, closely followed by explicit feature difference at 0.4835. SAM increased macro per-image-pair F1 in all six official test comparisons, although pooled pixel F1 moved in different directions for the two designs.
 
-\textbf{Core question:} Can visual features separate real scene changes from viewpoint, appearance, and alignment differences?
+\textbf{Core question:} Which image-pair interaction design works best, and does object-mask expansion improve its change predictions?
 
-\reportlink{https://saketh-honours-project-01.github.io/scene-change-detection.html}{Read the scene change report.}
-
-\newpage
-\eyebrow{PROJECT REPORTS \quad | \quad ROBOTICS - PERCEPTION - NAVIGATION}\par
-\vspace{0.7em}
-{\Huge\bfseries Project summaries}\par
+\reportlink{https://saketh-honours-project-01.github.io/scene-change-detection.html}{Read the scene change experiments.}
 
 \section*{03. What the papers teach about pallet docking}
-\eyebrow{LITERATURE REVIEW - PALLET DETECTION AND FORKLIFT DOCKING}
 
 This report presents knowledge gained from reading research papers on pallet detection and forklift docking. It explains how the literature approaches pallet identification, pose estimation, vehicle alignment, and fork control, then compares the assumptions and limitations of those methods. The focus is on understanding the ideas and how the stages fit together, rather than reporting a newly implemented pallet-docking system.
 
@@ -49,11 +36,8 @@ This report presents knowledge gained from reading research papers on pallet det
 
 \reportlink{https://saketh-honours-project-01.github.io/pallet-docking.html}{Read the pallet research review.}
 
-\vspace{1em}
-\subsection*{Shared theme}
-Each report connects perception to a useful representation for action: object-level goal costs for navigation, image-pair evidence for scene changes, and literature-based understanding of pallet pose and docking methods.
-
 \vfill
 \hrule
-\textbf{Visit the project website:} \href{https://saketh-honours-project-01.github.io/}{saketh-honours-project-01.github.io}
+\textbf{All project details and reports are on the website:}\\
+\href{https://saketh-honours-project-01.github.io/}{saketh-honours-project-01.github.io}
 \end{document}
