@@ -60,7 +60,7 @@
     </section>
 
     <section class="methods-section section" id="detection">
-      <div class="section-heading"><span class="section-number">02</span><div><p class="kicker">REVIEW · CHAPTER 6</p><h2>All pallet detection method families.</h2></div></div>
+      <div class="section-heading"><span class="section-number">02</span><div><h2>All pallet detection method families.</h2></div></div>
       <p class="section-lead">A detector finds a candidate carrier or its visible parts in sensor data. Its output may be a box, mask, opening, point cluster or geometric match. A 2D detection alone is not yet a forklift-ready 3D pose.</p>
       <div class="method-index" aria-label="Detection method index"><a href="#det-template">Template matching</a><a href="#det-features">Handcrafted features</a><a href="#det-markers">Markers</a><a href="#det-learning">Deep learning</a><a href="#det-2d">2D LiDAR</a><a href="#det-3d">3D point clouds</a></div>
       <div class="method-grid">
@@ -75,7 +75,7 @@
     </section>
 
     <section class="pose-section section" id="pose">
-      <div class="section-heading"><span class="section-number">03</span><div><p class="kicker">REVIEW · CHAPTER 7</p><h2>Turn a detection into a pallet pose.</h2></div></div>
+      <div class="section-heading"><span class="section-number">03</span><div><h2>Turn a detection into a pallet pose.</h2></div></div>
       <p class="section-lead">Pose estimation gives the pallet’s position and orientation in a defined coordinate frame. Near a level floor, lateral offset, approach distance and yaw are central; shelf height and pallet pitch matter for fork control.</p>
       <div class="pose-layout">
         <div class="pose-card"><span class="tag">IMAGE GEOMETRY</span><h3>Pinhole-camera geometry</h3><p>Use a known pallet dimension and its image size to estimate distance. Two known points can help infer yaw. A simple calibrated-camera relation is:</p><code>Z ≈ f · W / w</code><p class="formula-note">f = focal length · W = known physical width · w = observed width in pixels</p><p><b>Assumption:</b> the carrier dimensions and camera geometry are known. Ground-plane methods add a coplanarity assumption.</p></div>
@@ -89,7 +89,7 @@
     </section>
 
     <section class="docking-section section" id="docking">
-      <div class="section-heading"><span class="section-number">04</span><div><p class="kicker">REVIEW · CHAPTER 8</p><h2>Docking has two control problems.</h2></div></div>
+      <div class="section-heading"><span class="section-number">04</span><div><h2>Docking has two control problems.</h2></div></div>
       <p class="section-lead">First control the truck’s movement on the floor. Then control the mast and fork assembly so the tines meet the pallet openings. A vehicle can reach the right place while its forks are still at the wrong height or tilt.</p>
       <div class="control-band"><span class="band-number">A</span><div><p class="kicker">LONGITUDINAL + LATERAL VEHICLE CONTROL</p><h3>Approach the pallet, then remove alignment error.</h3><p>State error is often expressed in a pallet or docking frame: <code>e = (lateral offset, distance, yaw error)</code>. Path planning selects a feasible route; the controller converts the current error into steering, traction and braking commands.</p></div></div>
       <div class="docking-grid">
